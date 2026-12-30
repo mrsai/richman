@@ -76,6 +76,8 @@ h3{font-size:23px;margin-bottom:9px}
 .steps small{font-weight:400}
 .downloads{text-align:center;padding:115px 0 90px}
 .downloads>p{margin-top:14px}
+.notice{max-width:700px;padding:13px 22px;border-radius:16px;background:#fff5dd;color:#745325;font-size:15px;margin-inline:auto}
+.notice a{text-decoration:underline}
 .platforms{grid-template-columns:repeat(3,1fr);margin:38px 0 24px}
 .platforms article{background:#fbfaff;border:1px solid #ede8ff;padding:32px 15px}
 .platforms .btn{width:fit-content;height:50px;padding-inline:24px;margin:24px auto 14px;font-size:16px}
