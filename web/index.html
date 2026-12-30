@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>家长端 · 家庭小富翁</title>
+  <link rel="icon" href="/home.svg">
+  <link rel="stylesheet" href="/parent.css">
+  <script type="module" src="/parent.js"></script>
+</head>
+<body>
+  <header class="site-header"><div class="container"><img src="/home.svg" alt="" width="32" height="32">家庭小富翁</div></header>
+  <main class="container">
+    <noscript><p>请启用 JavaScript 后使用家长端。</p></noscript>
+    <section id="auth" class="card auth" aria-labelledby="auth-title" hidden>
+      <h1 id="auth-title" tabindex="-1">家长登录</h1>
+      <p id="login-notice" class="muted" role="status"></p>
+      <p id="auth-error" class="error" role="alert"></p>
+      <form id="login">
+        <fieldset>
+          <label>家长邮箱<input name="email" type="email" autocomplete="username" maxlength="254" required></label>
+          <label>家长 PIN<input name="pin" type="password" autocomplete="current-password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" title="请输入 6 位数字" required></label>
+          <button class="primary" type="submit">登录</button>
+          <button class="link" type="button" data-view="signup">创建家庭</button>
+        </fieldset>
+      </form>
+      <form id="signup" hidden>
+        <fieldset>
+          <label>家长称呼<input name="displayName" type="text" autocomplete="nickname" maxlength="40" required></label>
+          <label>家长邮箱<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+          <label>设置 6 位数字 PIN<input name="pin" type="password" autocomplete="new-password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label>
+          <button class="primary" type="submit">发送验证码</button>
+          <button class="link" type="button" data-view="login">返回登录</button>
+        </fieldset>
+      </form>
+      <form id="verify" hidden>
+        <fieldset>
+          <p class="muted">输入发送至 <strong id="verification-email"></strong> 的 6 位验证码。</p>
+          <label>邮箱验证码<input name="code" type="text" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label>
+          <button class="primary" type="submit">验证并登录</button>
+          <button class="link" type="button" data-view="signup">修改邮箱或重新发送</button>
+          <button class="link" type="button" data-view="login">返回登录</button>
+        </fieldset>
+      </form>
+    </section>
+    <section id="dashboard" aria-labelledby="dashboard-title" hidden>
+      <div class="dashboard-header">
+        <div>
+          <h1 id="dashboard-title" tabindex="-1">家长首页</h1>
+          <p id="settled" class="muted"></p>
+        </div>
+        <div class="actions">
+          <button id="refresh" class="secondary" type="button">刷新</button>
+          <button id="logout" class="plain" type="button">退出登录</button>
+        </div>
+      </div>
+      <p id="dashboard-status" class="muted" role="status"></p>
+      <p id="dashboard-error" class="error" role="alert"></p>
+      <div id="overview" class="overview" hidden>
+        <section aria-labelledby="accounts-title">
+          <h2 id="accounts-title">孩子账户</h2>
+          <div id="accounts"></div>
+        </section>
+        <section class="card inbox" aria-labelledby="inbox-title">
+          <h2 id="inbox-title">待处理 <span id="pending-count"></span></h2>
+          <p id="inbox-empty" class="muted" hidden>暂无待处理事项。</p>
+          <ul id="pending"></ul>
+        </section>
+      </div>
+    </section>
+  </main>
+  <template id="account-template">
+    <article class="card account">
+      <h3 class="name"></h3>
+      <dl>
+        <div class="balance"><dt>账面余额</dt><dd data-amount="balanceCents"></dd></div>
+        <div class="balance"><dt>可用余额</dt><dd data-amount="availableCents"></dd></div>
+        <div><dt>本金</dt><dd data-amount="principalCents"></dd></div>
+        <div><dt>待转存收益</dt><dd data-amount="earningsCents"></dd></div>
+        <div><dt>待支取预扣</dt><dd data-amount="heldCents"></dd></div>
+        <div><dt>累计支出</dt><dd data-amount="spentCents"></dd></div>
+      </dl>
+      <p class="no-account muted" hidden>尚未开立账务账户。</p>
+    </article>
+  </template>
+  <template id="pending-template">
+    <li>
+      <div>
+        <h3 class="description"></h3>
+        <p class="pending-meta muted"></p>
+      </div>
+      <strong class="pending-amount"></strong>
+    </li>
+  </template>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" fill="none">
+<defs>
+ <linearGradient id="roof" x2=".35" y2="1"><stop stop-color="#ac98ff"/><stop offset=".6" stop-color="#8062fa"/><stop offset="1" stop-color="#6746df"/></linearGradient>
+ <linearGradient id="gold" x2=".2" y2="1"><stop stop-color="#ffe798"/><stop offset="1" stop-color="#ffb320"/></linearGradient>
+</defs>
+<path d="M5 25Q0 22 5 17L20 5Q26 0 32 5L47 17Q52 22 47 25L46 26V40Q46 49 37 49H15Q6 49 6 40V26Z" fill="url(#roof)"/>
+<path d="M8 17 21 6Q26 2 31 6L44 17" stroke="#fff" opacity=".38" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="26" cy="30" r="13" fill="#5730be" opacity=".38"/><circle cx="26" cy="29" r="12" fill="url(#gold)" stroke="#ffefb8" stroke-width="2.2"/>
+<path d="M26 35C23 33 18 29 20 26Q22 22 26 25.8Q30 22 32 26C34 29 29 33 26 35Z" fill="#fff"/>
+</svg>

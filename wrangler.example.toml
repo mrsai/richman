@@ -1,0 +1,59 @@
+name = "richman-api"
+main = "src/worker.ts"
+compatibility_date = "2026-12-17"
+
+[triggers]
+crons = ["0 * * * *"]
+
+[assets]
+directory = "./client/.nsh/out/家庭小富翁"
+run_worker_first = ["/api/*", "/privacy"]
+
+[vars]
+APP_ORIGIN = "http://localhost:3000"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "richman"
+database_id = "REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "WISH_IMAGES"
+bucket_name = "richman-wish-images"
+
+[images]
+binding = "IMAGES"
+
+[env.production]
+name = "richman-api-production"
+workers_dev = true
+preview_urls = false
+
+[env.production.vars]
+DEPLOYMENT = "production"
+APP_ORIGIN = "https://richman-family.pages.dev"
+PUBLIC_SIGNUP = "true"
+RESEND_FROM_EMAIL = "onboarding@resend.dev"
+PRIVACY_VERSION = "2026-12-30"
+PRIVACY_OPERATOR = "家庭小富翁项目维护者"
+PRIVACY_CONTACT = "in-app"
+PRIVACY_STORAGE = "新账本保存在本机。家庭账号、旧账和手动备份保存在 Cloudflare 亚太区 D1 数据库。网络请求和图片可能由其他地区的 Cloudflare 节点处理。"
+PRIVACY_RETENTION = "家庭账户及旧版云端账本和图片在账户存续期间持续保存，目前不会因长期未登录自动清除。登录会话有效期为 30 天，设备授权为 90 天。隐私申请及联系邮箱保存在服务端供维护者处理。"
+
+[env.production.secrets]
+required = ["RESEND_API_KEY"]
+
+[env.production.images]
+binding = "IMAGES"
+
+[[env.production.ratelimits]]
+name = "SIGNUP_LIMIT"
+namespace_id = "7101"
+simple = { limit = 5, period = 60 }
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "richman-production"
+database_id = "REPLACE_WITH_PRODUCTION_D1_DATABASE_ID"
+migrations_dir = "migrations"

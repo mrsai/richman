@@ -1,0 +1,17 @@
+.wrangler/
+.dev.vars*
+.env*
+node_modules/
+/client/.nsh/
+.DS_Store
+/output/
+/.signing/
+/wrangler.toml
+/site/public/files/
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+*.pem
+*.key
+/promo/
