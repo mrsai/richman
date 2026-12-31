@@ -1,4 +1,5 @@
 import { BackHandler, Haptics } from 'nsh/mobile'
+import {promptForUpdate} from 'nsh/updater'
 import {Backup,backupKey,type CloudLogin} from './Backup'
 import {identity as localIdentity,lookupAccount,logout,recoverParentPin,setupLocalPins,unlock} from './localIdentity'
 import {commitFamily,readFamily,scope} from './localDb'
@@ -1544,3 +1545,4 @@ function App() {
 }
 
 mount(App)
+if(platform.os!=='web')void promptForUpdate({quiet:true,locale:'zh-CN'})

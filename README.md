@@ -4,7 +4,7 @@
 
 ![家庭小富翁的任务、余额与心愿进度](site/public/img/share.jpg)
 
-> v0.2.0 支持本机记账、旧账导入、文件迁移和手动云备份。已有家庭请先停止在旧版记账，再用家长账号登录新版，预览并确认导入。设备之间不会自动同步。
+> v0.3.0 加入新版自动检测。桌面版可在应用内安装更新，Android 会打开安装包下载页。也支持本机记账、旧账导入、文件迁移和手动云备份。已有家庭请先停止在旧版记账，再用家长账号登录新版，预览并确认导入。设备之间不会自动同步。
 
 家长和孩子共用的零花钱账本。打开应用后点「体验演示家庭」，选择乐乐、小满或妈妈，按屏幕提示输入演示 PIN 即可试用。
 
@@ -68,11 +68,13 @@ npm run build:web
 node scripts/mobile.mjs package --target android --id dev.pages.richmanfamily.ledger --keystore "$KEYSTORE" --key-alias richman --out output/android
 nsh package client --target macos --id dev.pages.richmanfamily.ledger --sign - --out output/mac
 nsh package client --target windows --id dev.pages.richmanfamily.ledger --out output/windows
-nsh package client --target linux --id dev.pages.richmanfamily.ledger --out output/linux
+COPYFILE_DISABLE=1 nsh package client --target linux --id dev.pages.richmanfamily.ledger --out output/linux
 node scripts/mobile.mjs package --target ios-simulator --id dev.pages.richmanfamily.ledger --out output/simulator
 node scripts/mobile.mjs package --target ios --id dev.pages.richmanfamily.ledger --out output/ios
 ```
 
+- 桌面版会在启动时检查 GitHub Release，发现新版后可在应用内下载和安装。Android 会打开下载页安装新版，iOS 会打开网页版。修改版本后先打包 Linux、Mac、Windows 三个桌面压缩包，按 `Richman-版本号-linux-x64.tar.gz`、`Richman-版本号-mac-arm64.zip`、`Richman-版本号-windows-x64.zip` 放入 `output/v版本号/release/`，并将发布说明写入 `output/v版本号/release-notes.md`。运行 `npm run release:manifest` 生成 `latest.json`。将它和三个压缩包一起上传到对应的 GitHub Release。v0.2.0 及更早安装包尚未包含版本检测配置，需先手动安装一次新版。
+- 桌面更新包解压后，顶层只能有一个应用目录。在 macOS 上打 Linux 包时保留上面的 `COPYFILE_DISABLE=1`，避免生成额外的 `._` 文件。Mac ZIP 也不要包含 `__MACOSX`。重新打包后要重新生成 `latest.json` 和校验值。
 - 手机端使用 `nsh-extra` 的系统分享面板导出文件。安装 Rust 1.97 及对应目标，开发用 `npm run dev:ios` 或 `npm run dev:android`。打包请使用上面的移动端脚本，直接打包 `client` 会缺少分享模块。
 - 在 Apple Silicon 上验证模拟器和 Android ARM64 可用 `rustup toolchain install 1.97.0 --profile minimal --target aarch64-apple-ios-sim,aarch64-linux-android`，在当前终端设置 `export RUSTUP_TOOLCHAIN=1.97.0`。iOS 真机另需 `aarch64-apple-ios`。
 - 如果开发宿主提示 `nsh-testing` 无法匹配 `TestStep::PressButton`，说明 NSH 0.10.0 混用了 `nsh-dev` 0.10.1。使用错误日志中该项目的 `--manifest-path` 路径运行 `cargo update --manifest-path <路径>/Cargo.toml -p nsh-dev --precise 0.10.0` 后重试。

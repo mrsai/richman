@@ -11,6 +11,7 @@
     "online:ios": "npm run connect:online && node scripts/mobile.mjs run --release --target ios",
     "online:android": "npm run connect:online && node scripts/mobile.mjs run --release --target android",
     "build:web": "nsh package client --target web --out client/.nsh/out && node scripts/offline_web.mjs",
+    "release:manifest": "node scripts/update_manifest.mjs",
     "check:client": "nsh check client && nsh test client",
     "db:apply:local": "wrangler d1 migrations apply richman --local",
     "db:apply:remote": "wrangler d1 migrations apply DB --env production --remote",
