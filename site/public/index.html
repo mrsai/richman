@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>家庭小富翁 · 亲子零花钱管理 App</title>
-  <meta name="description" content="和孩子一起记零花钱、做任务、攒心愿。用家庭小富翁的 22 节财商课和 12 项互动练习，从生活小事开始聊钱。免费下载，也可以免注册体验演示家庭。">
+  <meta name="description" content="家庭小富翁把《金钱心理学》等书里的思路变成 22 节小课和 12 项练习。先和孩子约好考试奖励，验收后再记账。新版账本保存在本机，可手动备份。">
   <meta name="theme-color" content="#f4f1ff">
   <meta property="og:title" content="家庭小富翁 · 把零花钱，攒成小心愿">
-  <meta property="og:description" content="一份家长和孩子一起用的零花钱账本。">
+  <meta property="og:description" content="和孩子一起做预算、攒心愿、约定财商考试奖励。日常账本留在本机。">
   <meta property="og:image" content="https://richman-download.pages.dev/img/share.jpg">
   <link rel="icon" href="img/icon.png">
   <link rel="stylesheet" href="style.css">
@@ -23,7 +23,7 @@
   <div class="sky">
     <header class="wrap">
       <a class="brand" href="#top"><img src="img/icon.png" alt="" width="46" height="46">家庭小富翁</a>
-      <nav aria-label="主导航"><a href="#features">功能亮点</a><a href="#preview">应用预览</a><a href="#faq">常见问题</a></nav>
+      <nav aria-label="主导航"><a href="#features">功能亮点</a><a href="#learning">课程与奖励</a><a href="#preview">应用预览</a><a href="#faq">常见问题</a></nav>
       <a href="#download" class="btn primary mini"><svg><use href="#download-icon"/></svg>下载 App</a>
     </header>
     <main>
@@ -63,11 +63,44 @@
   <section class="wrap features" id="features">
     <h2><span class="rays" aria-hidden="true"></span>零花钱里的<span>成长课</span><span class="rays" aria-hidden="true"></span></h2>
     <div class="grid">
-      <article><img src="img/wallet.webp" alt=""><h3>亲子账本</h3><p>存了多少，花在哪儿？每个孩子都有自己的收支明细。</p></article>
+      <article><img src="img/wallet.webp" alt=""><h3>本机记账</h3><p>每个孩子都有自己的收支明细。新版账本存在本机，日常记账不用联网。</p></article>
       <article><img src="img/plant.webp" alt=""><h3>任务奖励</h3><p>一起约定任务和奖励。孩子提交，家长验收后再入账。</p></article>
       <article><img src="img/gift.webp" alt=""><h3>心愿清单</h3><p>选张照片，写下目标金额。看着进度条一点点变长。</p></article>
-      <article><img src="img/books.webp" alt=""><h3>财商小课堂</h3><p>22 节课、12 项互动练习，试着比价格、做预算、留备用金。</p></article>
+      <article><img src="img/books.webp" alt=""><h3>财商小课堂</h3><p>22 节课、12 项互动练习。和家长约好奖励，再试试 20 道考试题。</p></article>
     </div>
+  </section>
+  <section class="wrap learning" id="learning">
+    <div class="reading">
+      <h2>把书里的道理，<br>变成<span>孩子的选择</span></h2>
+      <p>设计课程和账本时，我们参考了这些书。和孩子聊钱，可以从今天的一笔零花钱聊起。</p>
+      <dl>
+        <dt>《富爸爸，穷爸爸》</dt>
+        <dd>说好有 10 元奖励，今天就能花吗？打开任务大厅，分清待验收的报酬和已经到账的收入。</dd>
+        <dt>《巴比伦最富有的人》</dt>
+        <dd>先给心愿留一笔。耳机还差 100 元，每周存 25 元，试着算出哪一周能买到。</dd>
+        <dt>《金钱心理学》</dt>
+        <dd>计划也要留余地。如果眼镜突然坏了，修眼镜的钱从哪里来？</dd>
+        <dt>《思考，快与慢》</dt>
+        <dd>看见划线价先别急。加上运费再比一次，哪家店更划算？</dd>
+      </dl>
+    </div>
+    <aside class="agreement">
+      <img src="img/trophy.webp" alt="" loading="lazy">
+      <h3>我们的考试奖励约定</h3>
+      <p>“如果我考到 90 分，你同意奖励我 120 元吗？”</p>
+      <p>先问家长，再完成 12 项练习解锁考试。每次 20 题，可以重考，按最高分申请。</p>
+      <table aria-label="家庭财商考试奖励表">
+        <thead><tr><th scope="col">考试分数</th><th scope="col">约定奖励</th></tr></thead>
+        <tbody>
+          <tr><td>0–84 分</td><td>¥0</td></tr>
+          <tr><td>85–89 分</td><td>¥50</td></tr>
+          <tr><td>90–94 分</td><td>¥120</td></tr>
+          <tr><td>95–99 分</td><td>¥220</td></tr>
+          <tr><td>100 分</td><td>¥500</td></tr>
+        </tbody>
+      </table>
+      <small>家长验收后计入孩子的收益，只奖励一次，之后重考不补差额。实际给钱由家庭安排。</small>
+    </aside>
   </section>
   <section class="tour wrap" id="preview">
     <div class="gallery"><img id="shot" src="img/wish.png" alt="心愿单演示界面" width="780" height="1580" loading="lazy"></div>
@@ -76,18 +109,27 @@
       <button data-shot="wish" aria-pressed="true"><img src="img/phones.webp" alt=""><span>心愿单<small>想买 500 元的耳机，还差多少钱？</small></span></button>
       <button data-shot="tasks" aria-pressed="false"><img src="img/clean.webp" alt=""><span>任务大厅<small>整理房间和阅读，今天先完成哪一项？</small></span></button>
       <button data-shot="home" aria-pressed="false"><img src="img/wallet.webp" alt=""><span>我的首页<small>看看今天的收入和心愿进度。</small></span></button>
-      <button data-shot="learn" aria-pressed="false"><img src="img/books.webp" alt=""><span>财商小课堂<small>先买别的东西，耳机要多等多久？</small></span></button>
+      <button data-shot="learn" aria-pressed="false"><img src="img/books.webp" alt=""><span>财商小课堂<small>看看还差哪些练习，和家长一起读奖励约定。</small></span></button>
+    </div>
+  </section>
+  <section class="wrap storage">
+    <img src="img/wallet.webp" alt="" loading="lazy">
+    <div>
+      <h2>账本放在本机，<span>备份由家长决定</span></h2>
+      <p>新版日常记账和学习都能离线使用。家长可以在本机留一份副本，也可以把账本、学习进度和照片一起导出。换设备时，登录同一家庭，预览后再还原。</p>
+      <p>只有主动选择云端备份，才会把这份账本上传到我们的服务器，保留最近 3 份。清除数据或卸载前，请把备份文件保存到应用之外。</p>
+      <small>备份文件未加密，含账本和照片，请妥善保管。设备之间不会自动同步。</small>
     </div>
   </section>
   <section class="wrap downloads" id="download">
     <h2>下载<span>家庭小富翁</span></h2>
-    <p>v0.1.0 · 客户端演示测试版</p>
-    <p class="notice">新客户端的旧账导入和云备份尚未上线。请先选择「体验演示家庭」，暂勿在安装包中录入真实账目。已有家庭请继续使用<a href="https://richman-family.pages.dev/">当前网页版</a>。</p>
+    <p>v0.2.0 · 财商学习与家庭备份</p>
+    <p class="notice">已有家庭请先停止在旧版记账，再用家长账号登录新版，核对预览后导入旧账。换设备前，请在「家庭账本」里导出文件或手动备份到云端。</p>
     <div class="platforms">
       <article>
         <h3>Android</h3><p>安卓 8 及以上</p>
-        <a class="btn primary" href="files/Richman-0.1.0-android-arm64.apk" download><svg><use href="#download-icon"/></svg>下载 64 位 APK</a>
-        <a class="sub" href="files/Richman-0.1.0-android-armv7.apk" download>旧设备下载 32 位 APK</a>
+        <a class="btn primary" href="files/Richman-0.2.0-android-arm64.apk" download><svg><use href="#download-icon"/></svg>下载 64 位 APK</a>
+        <a class="sub" href="files/Richman-0.2.0-android-armv7.apk" download>旧设备下载 32 位 APK</a>
       </article>
       <article>
         <h3>iPhone / iPad</h3><p>使用 Safari 打开网页版</p>
@@ -96,17 +138,17 @@
       </article>
       <article>
         <h3>macOS</h3><p>Apple 芯片 · macOS 14 及以上</p>
-        <a class="btn primary" href="files/Richman-0.1.0-mac-arm64.zip" download><svg><use href="#download-icon"/></svg>下载 Mac 版</a>
-        <small>测试版，未经 Apple 公证</small>
+        <a class="btn primary" href="files/Richman-0.2.0-mac-arm64.zip" download><svg><use href="#download-icon"/></svg>下载 Mac 版</a>
+        <small>本机临时签名，未经 Apple 公证</small>
       </article>
       <article>
         <h3>Windows</h3><p>Windows 10 / 11 · x64</p>
-        <a class="btn primary" href="https://github.com/mrsai/richman/releases/download/v0.1.0/Richman-0.1.0-windows-x64.zip"><svg><use href="#download-icon"/></svg>下载 Windows 版</a>
+        <a class="btn primary" href="https://github.com/mrsai/richman/releases/download/v0.2.0/Richman-0.2.0-windows-x64.zip"><svg><use href="#download-icon"/></svg>下载 Windows 版</a>
         <small>免安装，解压后运行 EXE</small>
       </article>
       <article>
         <h3>Linux</h3><p>x64 · 需要 GTK 4.14 及以上</p>
-        <a class="btn primary" href="files/Richman-0.1.0-linux-x64.tar.gz" download><svg><use href="#download-icon"/></svg>下载 Linux 版</a>
+        <a class="btn primary" href="files/Richman-0.2.0-linux-x64.tar.gz" download><svg><use href="#download-icon"/></svg>下载 Linux 版</a>
         <small>解压后运行目录里的 App</small>
       </article>
       <article>
@@ -115,14 +157,14 @@
         <small>首次打开需要联网</small>
       </article>
     </div>
-    <p class="more"><a href="https://github.com/mrsai/richman/releases/tag/v0.1.0">GitHub 全部版本 ↗</a><a href="files/SHA256SUMS.txt">文件校验值</a></p>
+    <p class="more"><a href="https://github.com/mrsai/richman/releases/tag/v0.2.0">GitHub 全部版本 ↗</a><a href="files/SHA256SUMS.txt">文件校验值</a></p>
   </section>
   <section class="faq wrap" id="faq">
     <h2>常见问题</h2>
     <details><summary>还没注册，能先试试吗？</summary><p>可以。打开 App 或网页版，点「体验演示家庭」，选择妈妈、乐乐或小满，按页面提示输入演示 PIN。演示数据只保存在当前设备。</p></details>
     <details><summary>家长和孩子怎么一起用？</summary><p>家长创建家庭并添加孩子，在同一台设备用各自的 6 位 PIN 切换身份。家长发布任务、验收和确认支出，孩子管理心愿、提交任务和支取申请。</p></details>
     <details><summary>里面的余额可以直接消费吗？</summary><p>不能。余额、奖励和利息都是家庭内部的记账记录。App 不托管资金、不处理真实支付，实际给钱和兑换由家长在线下完成。</p></details>
-    <details><summary>安装包里的数据能同步到网页版吗？</summary><p>目前不能。演示数据留在本机。新版客户端与当前网页版的数据存储方式不同，旧账导入与手动备份需要服务升级，请勿卸载有账本的旧应用或清除浏览器数据。</p></details>
+    <details><summary>换设备后，账本会自动同步吗？</summary><p>不会。家长先在旧设备导出文件或手动备份到云端，再在新设备联网登录同一家庭，选择文件或云端版本。核对日期和流水数后再确认，还原会替换本机整个家庭账本，不会合并两边的记录。</p></details>
   </section>
   <footer class="wrap">
     <a href="#top" class="brand"><img src="img/icon.png" alt="" width="32" height="32">家庭小富翁</a>

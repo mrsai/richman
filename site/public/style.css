@@ -65,6 +65,25 @@ article{border-radius:30px;padding:30px;background:#f5f2ff}
 .grid img{width:96px;height:96px;object-fit:contain;margin-bottom:16px}
 h3{font-size:23px;margin-bottom:9px}
 .grid p{font-size:16px}
+.learning{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:9%;padding:0 3% 110px}
+.reading h2,.storage h2{text-align:left;margin-bottom:19px}
+.reading dl{margin:24px 0 0}
+.reading dt{margin:17px 0 5px -.45em;color:#473989;font-size:18px;font-weight:700}
+.reading dd{margin:0;color:var(--body);line-height:1.7}
+.agreement{position:relative;padding:40px 8% 34px;border:1px solid #f3dfae;border-radius:10px 32px 10px 32px;background:#fffaeb;box-shadow:0 8px 0 -2px #ffefbc,0 18px 32px #72501312}
+.agreement:before{content:'';position:absolute;top:-13px;left:36%;width:26%;height:29px;transform:rotate(-4deg);background:#e3d7ffcc}
+.agreement img{position:absolute;width:24%;right:-4%;top:-7%;transform:rotate(12deg)}
+.agreement h3{max-width:87%;font-size:clamp(20px,2vw,26px)}
+.agreement p:first-of-type{font-weight:600;color:#874611;margin:16px 0 8px}
+.agreement table{border-collapse:collapse;width:100%;margin:20px 0;font-variant-numeric:tabular-nums}
+.agreement th,.agreement td{padding:10px;border-bottom:1px dashed #e7d8ae;text-align:left}
+.agreement th{font-size:14px;color:#78512c;background:#ffeebc}
+.agreement td:last-child,.agreement th:last-child{text-align:right;font-weight:700}
+.agreement td:last-child{color:#24694e;font-size:19px}
+.storage{display:flex;align-items:center;gap:6%;padding:90px 6% 0}
+.storage img{width:21%;transform:rotate(-8deg)}
+.storage h2{font-size:clamp(25px,2.6vw,36px)}
+.storage p,.storage small{margin-top:10px}
 .tour{display:grid;grid-template-columns:1fr 1fr;align-items:center;border-radius:46px;background:linear-gradient(110deg,#eee8ff,#f9f7ff);padding:58px 6%;gap:7%}
 .gallery{width:min(82%,298px);margin:auto;padding:9px;background:white;border-radius:44px;box-shadow:0 24px 50px #7261b833}
 .gallery img{border-radius:35px;width:100%;aspect-ratio:390/790}
@@ -123,6 +142,13 @@ footer .brand{margin-right:auto;font-size:18px;color:var(--ink)}
   .platforms .btn{padding-inline:17px}
 }
 @media(max-width:740px){
+  .learning{grid-template-columns:1fr;gap:49px;padding:0 0 68px}
+  .reading p,.reading dd,.agreement p,.storage p{font-size:15px}
+  .agreement{padding:34px 6% 24px}
+  .agreement img{top:-5%;right:-3%;max-width:88px}
+  .storage{display:block;padding:58px 0 0}
+  .storage img{float:right;margin:0 0 8px 12px;width:22%}
+  .storage h2 span{display:block}
   nav{display:none}
   .mini{font-size:14px;height:39px;padding-inline:16px}
   .hero{display:flex;flex-direction:column;gap:40px;padding:28px 0 64px}

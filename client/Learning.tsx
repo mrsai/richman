@@ -1,11 +1,11 @@
 import { Haptics } from 'nsh/mobile'
 import { createMotion, reduceMotion, signal, Text, View, windowSize } from 'nsh'
 import { Button } from 'nsh/base'
-import { pressed, Action, Art, between, Dropdown, Field, heading, Icon, money, muted, Popup, Progress, shade, small } from './design'
+import { pressed, Action, Art, between, Dropdown, Field, heading, Icon, money, muted, Popup, Progress, shade, short, small, wide } from './design'
 import { advancedChecks, badges, labs, lessonIcons, lessonLab, lessons } from './course'
 
 import { ApiError } from './api'
-import { rewardCents, questions, requiredLabs, unlocked, type ExamState } from './exam'
+import { rewardCents, rewardLevels, questions, requiredLabs, unlocked, type ExamState } from './exam'
 
 function Achievement(props:{text:string}){
   const pop=createMotion({enter:'popIn'})
@@ -30,6 +30,8 @@ export function Learning(props: {
   const answers = signal<number[]>([])
   const current = signal(0)
   const missing = () => requiredLabs.filter(id=>!props.done.includes(id))
+  const showAll = signal(false)
+  const completed = () => requiredLabs.length-missing().length
   const frozen = () => exam()?.status==='submitted'||exam()?.status==='completed'
   const question = () => questions[current()]
   async function request(work:()=>Promise<ExamState>) {
@@ -251,16 +253,50 @@ export function Learning(props: {
         <View class="w-16 rounded-full border border-[#cdcfc8]"><Progress track="#e6e6e6" color="#266c5e" height={7} value={doneLessons()/lessons.length*100}/></View>
       </View>
     </View>
-    <View class="gap-3 rounded-[20px] bg-white p-4" style={{boxShadow:shade}}>
-      <Text class="text-[17px] font-bold text-[#202338]">学习财商模块</Text>
-      <Text class={muted()}>已完成 {requiredLabs.length-missing().length}/{requiredLabs.length} 项练习</Text>
-      <If when={missing().length>0}>
-        <Text class={lessonText}>还需完成：{missing().map(id=>labs[id].title).join('、')}</Text>
+    <View style={{display:'grid',gridTemplateColumns:wide()&&!answers().length?'1fr 1fr':'1fr',alignItems:'start',gap:14}}>
+      <If when={!answers().length}>
+        <View class="gap-3 rounded-[20px] bg-white p-4" style={{boxShadow:shade}}>
+          <View class={between}>
+            <Text class="text-[17px] font-bold text-[#202338]">考前练习</Text>
+            <Text class="text-[14px] font-semibold text-[#286c5e]">{completed()} / {requiredLabs.length} 项</Text>
+          </View>
+          <Progress track="#e3f3ed" color="#32836c" height={7} value={completed()/requiredLabs.length*100}/>
+          <If when={missing().length>0} else={<Text class={lessonText}>练习全部完成，可以考试啦！</Text>}>
+            <View class={between+' flex-wrap'}>
+              <Text class={lessonText}>还差 {missing().length} 项就能考试</Text>
+              <If when={missing().length>1}><Action tone="plain" label={showAll()?'收起清单':'展开清单'} press={()=>showAll.set(!showAll())}/></If>
+            </View>
+            <Each of={showAll()?missing():missing().slice(0,1)} key={(id:string)=>id}>{(id,i)=>
+              <Button accessibilityLabel={'去练习：'+labs[id()].title} class="flex-row rounded-[14px] bg-[#f6f8fb] p-3" activeStyle={pressed} onPress={()=>practice(id())}>
+                <LessonInfo image={labs[id()].img} title={labs[id()].title} sub={i()?'去练习':'下一项'} index={i()} done={false}/>
+              </Button>}
+            </Each>
+          </If>
+        </View>
       </If>
+      <View class="gap-3 rounded-[20px] bg-white p-4" style={{boxShadow:shade}}>
       <If when={error()}><Text class="text-[#a44028]">{error()}</Text></If>
       <If when={!exam()&&busy()}><Text class={muted()}>正在加载考试…</Text></If>
       <If when={!exam()&&!busy()}><Action label="重新加载考试" press={()=>void reload()}/></If>
       <If when={answers().length>0} else={<View class="gap-2">
+        <View class="flex-row items-center gap-2">
+          <Art name="trophy" class="h-8 w-8"/>
+          <Text class="text-[17px] font-bold text-[#202338]">考试奖励约定</Text>
+        </View>
+        <Text class="text-[15px] font-semibold leading-[22px] text-[#5941ae]">先问问家长：“你同意按这张表奖励我吗？”</Text>
+        <Text class={lessonText}>约定好再考试。可以考多次，按最高分申请，家长验收后记入收益。奖励只发一次。</Text>
+        <View class="overflow-hidden rounded-[14px] bg-[#f7f8fc]">
+          <View class={between+' bg-[#edecfa] px-3 py-2'}>
+            <Text class="text-[13px] font-semibold text-[#554a84]">奖励等级</Text>
+            <Text class="text-[13px] font-semibold text-[#554a84]">奖励金额</Text>
+          </View>
+          <Each of={rewardLevels} key={level=>level.min}>{(level,i)=>
+            <View class={between+' px-3 py-[7px]'} style={{backgroundColor:i()%2?'#f0f2f9':'transparent'}}>
+              <Text class="text-[14px] text-[#41485e]">{level().min+(rewardLevels[i()+1]?'–'+(rewardLevels[i()+1].min-1):'')+' 分'}</Text>
+              <Text class="text-[15px] font-bold" style={{color:level().cents?'#226b58':'#777f98'}}>{short(level().cents)}</Text>
+            </View>}
+          </Each>
+        </View>
         <If when={score()!==null}><Text class="text-[21px] font-bold text-[#286c5e]">本次 {score()} 分</Text></If>
         <If when={score()!==null}>
           <If when={rewardCents(score()!)>0} else={<Text class={muted()}>再答对 {(85-(score()??0))/5} 题就能达到奖励线，加油！</Text>}>
@@ -270,9 +306,8 @@ export function Learning(props: {
         <If when={exam()?.bestScore!=null}>
           <Text class={lessonText}>最高分 {exam()?.bestScore} 分 · {frozen()?'任务奖励':'可申请奖励'} {money(exam()?.rewardCents)}</Text>
         </If>
-        <Text class={muted()}>0–84 分 ¥0 · 85–89 分 ¥50 · 90–94 分 ¥120 · 95–99 分 ¥220 · 100 分 ¥500</Text>
         <If when={(exam()?.rewardCents??0)>0}>
-          <Text class={lessonText}>按最高分申请，待审期间重考不改变申请金额。家长验收后只发一次，不补差。</Text>
+          <Text class={muted()}>提交申请后，重考不会改变这笔金额。领取后不补差额。</Text>
           <Action loading={busy()?'申请中…':''} label={exam()?.status==='completed'?'奖励已领取':exam()?.status==='submitted'?'等待家长验收':exam()?.status==='pending'||exam()?.status==='withdrawn'?'重新申请奖励':'申请奖励'}
             disabled={busy()||frozen()} primary press={()=>void request(()=>props.claimExam())}/>
         </If>
@@ -290,6 +325,7 @@ export function Learning(props: {
           <Action loading={busy()?'正在交卷…':''} label="交卷" primary disabled={busy()||answers().includes(-1)||!exam()?.unlocked} press={submit}/>
         </View>
       </If>
+      </View>
     </View>
     <View class="flex-row flex-wrap self-start gap-[7px] rounded-[17px] bg-white p-[6px]" style={{boxShadow:shade}}>
       <Each of={sections} key={(item:string)=>item}>{(item,index)=>
