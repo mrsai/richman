@@ -110,7 +110,7 @@ function App() {
   const inboxTab = signal(0)
   const repeatPin = signal('')
   let pinField:InputRef|undefined
-  const transfer=signal<{mode:'init'|'backup'|'restore';family:string;parent:string;account:string;cloud?:string}|null>(null)
+  const transfer=signal<{mode:'init'|'backup'|'restore'|'local';family:string;parent:string;account:string;cloud?:string}|null>(null)
   const lastBackup=signal('')
   let signupPin=''
   async function showFamily(address:string,family:string,parent:string){
@@ -124,7 +124,7 @@ function App() {
     await activateFamily(updated[0])
     await saveLocalFamilies(updated)
   }
-  function manual(mode:'backup'|'restore'){
+  function manual(mode:'backup'|'restore'|'local'){
     const session=localIdentity(token())
     if(session&&isParent())transfer.set({mode,family:session.family,parent:session.user,account:email()})
   }
@@ -957,8 +957,11 @@ function App() {
     </PageHeading>
     <If when={isParent()&&!demo()&&page()==='ledger'}>
       <View class={card()+' mb-4 gap-3'}>
-        <View class={row}><Action label="备份" primary press={()=>manual('backup')}/><Action label="数据还原" press={()=>manual('restore')}/></View>
-        <Text class={muted()}>{(lastBackup()?'上次备份 '+lastBackup():'本机暂无备份记录')+' · 清除网站数据或卸载会丢失未备份记录。'}</Text>
+        <Text class={heading()}>备份与迁移</Text>
+        <Text class={muted()}>账本保存在这台设备上。卸载或清除数据前，请先导出文件或备份到云端。</Text>
+        <Action label="本机备份与文件导入导出" press={()=>manual('local')}/>
+        <View class={row+' flex-wrap'}><Text class={label}>云端</Text><Action label="备份" compact primary press={()=>manual('backup')}/><Action label="数据还原" compact press={()=>manual('restore')}/></View>
+        <Text class={muted()}>{lastBackup()?'上次云端备份 '+lastBackup().slice(0,19).replace('T',' ')+' UTC':'手动上传，保留最近 3 份。设备之间不会自动同步。'}</Text>
       </View>
     </If>
     <If when={page()==='profile'}><View class={row+' mb-5 flex-wrap'}>
@@ -1417,7 +1420,9 @@ function App() {
             <Text class="text-xl text-[#6046d5]">{pin().length>index()?'●':''}</Text>
           </View>}
         </Each>
-        <Input ref={node=>{pinField=node}} class="absolute inset-0 text-transparent" accessibilityLabel={selectedProfile()?'孩子 PIN':'家长 PIN'} disabled={!identity()} value={pin()} masked keyboardType="number-pad" maxLength={6} onChange={({value})=>{pin.set(pinInput(value));error.set('')}} onSubmit={login}/>
+        <Input ref={node=>{pinField=node}} class="absolute inset-0 text-transparent" accessibilityLabel={selectedProfile()?'孩子 PIN':'家长 PIN'} disabled={!identity()} value={pin()} masked keyboardType="number-pad" maxLength={6} caret={false}
+          onSelectionChange={({start,end})=>{if(start===end&&start<pin().length)pinField?.setSelection(pin().length)}}
+          onChange={({value})=>{pin.set(pinInput(value));error.set('')}} onSubmit={login}/>
       </View>
       <Text class="mt-[9px] min-h-[21px] text-center text-[14px] leading-[21px]" style={{color:error()?'#cd3750':'#71698e'}}>{auth()!=='entry'?'':error()||notice()||(demo()&&identity()?demoPinHint()?'演示 PIN　'+demoPinHint():'演示家庭 · 数据保存在本机':'')}</Text>
       <Button activeStyle={pressed} class="mt-[14px] h-[52px] flex-row items-center justify-center gap-[7px] rounded-[16px] bg-[#7961ed] disabled:opacity-[0.65]" style={{backgroundImage:'linear-gradient(107deg, #7559ea, #9074ff)',boxShadow:pin().length===6?'0 7px 15px #8060ec28':'none'}} disabled={busy()||!identity()||pin().length!==6} onPress={login}>
@@ -1531,7 +1536,7 @@ function App() {
         }} complete={async()=>{
           const current=transfer()!
           await showFamily(current.account,current.family,current.parent)
-          notice.set(current.mode==='restore'?'账本已还原，请登录':'本机账本已就绪，请登录')
+          notice.set(current.mode==='init'?'本机账本已就绪，请登录':'账本已还原，请登录')
         }}/>
     </If>
     <If when={!!recoveryCode()}><RecoveryDialog/></If>

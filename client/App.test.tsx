@@ -5,6 +5,7 @@ import {api,uploadWishImage,type Book} from './api'
 import {commitFamily,readFamily} from './localDb'
 import {setupLocalPins,unlock} from './localIdentity'
 import {digest,emptyFamily,familyDay,shift} from './snapshot'
+import {encodeBackup} from './backupFile'
 
 test('signup loads the privacy policy before submitting consent', async () => {
   let requestedVersion = ''
@@ -137,6 +138,7 @@ for (const [platform, origin] of [
     await app.press('我的账本')
     expect(app.shows('备份')).toBe(false)
     expect(app.shows('数据还原')).toBe(false)
+    expect(app.shows('本机备份与文件导入导出')).toBe(false)
     expect(app.shows('撤销记账 · 铅笔')).toBe(true)
     await app.press('算一算')
     await app.waitFor('¥106.99')
@@ -219,15 +221,20 @@ test('exam requires all answers and allows a single claim after a higher score',
   await app.waitFor('嗨，小禾！')
   await app.press('财商')
   expect(app.enabled('开始考试')).toBe(false)
-  await app.press('动手练')
-  await app.press('分配零花钱')
+  expect(app.shows('还差 1 项就能考试')).toBe(true)
+  expect(app.shows('先问问家长：“你同意按这张表奖励我吗？”')).toBe(true)
+  expect(app.shows('90–94 分')).toBe(true)
+  expect(app.shows('¥120')).toBe(true)
+  await app.press('去练习：分配零花钱')
   await app.type('手里有（元）','0')
   await app.press('完成这次练习')
   await app.waitFor('点亮徽章「会做计划」 · 全部练习完成，考试已解锁')
   await app.press('返回财商')
   await app.waitUntil(()=>app.enabled('开始考试'))
+  expect(app.shows('练习全部完成，可以考试啦！')).toBe(true)
   for(const score of [80,90]){
     await app.press(score===80?'开始考试':'重新考试')
+    expect(app.shows('奖励等级')).toBe(false)
     expect(app.enabled('交卷')).toBe(false)
     for(const [i,q] of questions.entries()){
       const correct=[1,0,2,1,2,0,1,2,0,1,0,2,1,0,2,0,1,2,1,0][i]
@@ -310,6 +317,66 @@ for(const legacy of [true,false])test(legacy?'cancel migration and retry':'resto
   await restarted.press('家庭账本')
   await restarted.waitFor('备份')
   expect(restarted.requests().length).toBe(0)
+})
+
+test('a new device can import a family file when the cloud list fails, then set its own PIN',async()=>{
+  const files=await encodeBackup(emptyFamily('f','p','家长甲','UTC'))
+  const app=await open('./App.tsx',{platform:'android',network:{
+    ['POST '+server+'auth/login']:{body:{token:'cloud',user:parent}},
+    [server+'snapshots']:{status:503,body:{error:'暂无云服务'}},
+  }})
+  await signIn(app)
+  await app.waitFor('暂无云服务')
+  app.onPick(()=>files.map(f=>({name:f.name,data:f.bytes})))
+  await app.press('导入备份文件')
+  await app.waitFor('确认还原')
+  await app.press('确认还原')
+  await app.waitFor('家长甲的本机 PIN')
+  await app.type('家长甲的本机 PIN','321456')
+  await app.press('保存本机 PIN')
+  await app.waitFor('家长甲')
+  await app.type('家长 PIN','321456')
+  await app.press('进入家庭')
+  await app.waitFor('嗨，家长甲！')
+})
+
+for(const platform of ['ios','android','macos','windows','linux'] as const)test(platform+' local backup, file preview and restore work offline',async()=>{
+  const storage=await seed()
+  const data=(await readFamily('f'))!
+  data.tables.users[0].display_name='妈妈新名字'
+  const files=await encodeBackup(data)
+  const app=await open('./App.tsx',{platform,storage})
+  await app.waitFor('妈妈')
+  await app.type('家长 PIN','123456')
+  await app.press('进入家庭')
+  await app.waitFor('嗨，妈妈！')
+  await app.press('家庭账本')
+  await app.press('本机备份与文件导入导出')
+  await app.waitUntil(()=>app.enabled('创建本机备份'))
+  await app.press('创建本机备份')
+  await app.waitFor('本机备份已保存。')
+  await app.press('预览本机备份')
+  await app.waitFor('确认还原')
+  await app.press('返回选择')
+  app.onPick(()=>[])
+  await app.press('导入备份文件')
+  expect(app.shows('确认还原')).toBe(false)
+  app.onPick(()=>files.map(f=>({name:f.name,data:f.bytes})))
+  await app.press('导入备份文件')
+  await app.waitFor('确认还原')
+  await app.press('确认还原')
+  await app.waitFor('妈妈新名字')
+  await app.type('家长 PIN','123456')
+  await app.press('进入家庭')
+  await app.waitFor('嗨，妈妈新名字！')
+  await app.press('家庭账本')
+  await app.press('本机备份与文件导入导出')
+  await app.waitFor('预览本机备份')
+  await app.press('预览本机备份')
+  await app.waitFor('确认还原')
+  await app.press('确认还原')
+  await app.waitFor('妈妈')
+  expect(app.requests().length).toBe(0)
 })
 
 test('restore preview refuses to overwrite a new deposit',async()=>{

@@ -34,5 +34,8 @@ export function grade(answers:number[]):number|null {
   }
   return score
 }
-export const rewardCents = (score:number) => score===100?50000:score>=95?22000:score>=90?12000:score>=85?5000:0
+export const rewardLevels = [
+  {min:0,cents:0}, {min:85,cents:5000}, {min:90,cents:12000}, {min:95,cents:22000}, {min:100,cents:50000},
+]
+export const rewardCents = (score:number) => rewardLevels.reduce((amount,level)=>score>=level.min?level.cents:amount,0)
 export type ExamState = {unlocked:boolean,bestScore:number|null,rewardCents:number,taskId:string|null,status:'none'|'submitted'|'pending'|'completed'|'withdrawn'}

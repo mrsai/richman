@@ -4,16 +4,39 @@
 
 ![家庭小富翁的任务、余额与心愿进度](site/public/img/share.jpg)
 
-> v0.1.0 安装包暂供演示。生产服务尚未启用新版旧账导入和手动备份，请勿在新包中录入真实账目。已有家庭请继续使用当前网页版。
+> v0.2.0 支持本机记账、旧账导入、文件迁移和手动云备份。已有家庭请先停止在旧版记账，再用家长账号登录新版，预览并确认导入。设备之间不会自动同步。
 
 家长和孩子共用的零花钱账本。打开应用后点「体验演示家庭」，选择乐乐、小满或妈妈，按屏幕提示输入演示 PIN 即可试用。
 
 - **收支**　每个孩子有自己的余额和流水。存取由家长确认，真实付款在线下完成。
 - **任务**　一起约定任务，孩子完成后提交，家长验收后奖励才入账。
 - **心愿**　设置照片和目标金额，看看距离想买的东西还有多远。
-- **学习**　22 节课和 12 项练习，涵盖分配零花钱、比较价格、规划心愿等生活场景。
+- **学习**　22 节课和 12 项练习。先和家长说好奖励，做完全部练习就能挑战 20 道题。按最高分申请，家长验收后记入收益，只奖励一次。
 
-新版以一台设备为主，日常账本保存在本机。家长手动备份和还原，设备之间不会自动同步。还原会替换本机账本。请妥善保存恢复码，确认备份成功后再卸载或清理浏览器数据。应用不托管资金。
+## 从书里的想法到孩子的选择
+
+我们在设计课程和软件时参考了这些书，把想法放进了家庭的日常选择里。
+
+| 设计参考 | 和孩子试一试 |
+| --- | --- |
+| 《富爸爸，穷爸爸》 | 打开任务大厅和账本，看看约定的报酬和已经到账的钱有什么区别。 |
+| 《巴比伦最富有的人》 | 先为心愿留一笔钱，算算每周存多少、哪天能买到。 |
+| 《金钱心理学》 | 给计划留点余地，试试眼镜坏了还能不能按时攒够钱。 |
+| 《思考，快与慢》 | 别急着看划线价，加上运费再比一次。 |
+
+| 考试分数 | 0–84 分 | 85–89 分 | 90–94 分 | 95–99 分 | 100 分 |
+| --- | --- | --- | --- | --- | --- |
+| 家庭约定奖励 | ¥0 | ¥50 | ¥120 | ¥220 | ¥500 |
+
+可多次考试。申请待审期间重考不改金额，领取后不补差额。实际给钱由家长安排。
+
+## 备份与换机
+
+家长打开「家庭账本」→「备份与迁移」。本机保留一份独立副本，云端手动备份保留最近三份。备份包含照片、学习进度和账本，不含 PIN、密码或登录会话。
+
+导出的 `.richman` 文件未加密，请保存在应用之外的安全位置。大账本可能拆成多个文件，导入时要一起选中。新设备首次登录需要联网验证同一家庭的家长身份，随后可选备份文件或云端版本。
+
+日常账本保存在本机，设备之间不会自动同步。还原前请核对预览，确认后会替换整个本机账本，已有成员保留本机 PIN。卸载或清除浏览器数据也会删除本机副本，请提前导出文件或确认云端备份成功。
 
 ## 开发与验证
 
@@ -42,15 +65,18 @@ npm run dev:api
 # 自行部署后，先验证 wrangler.toml 与 pages/wrangler.toml 配置的线上服务
 npm run connect:online
 npm run build:web
-nsh package client --target android --id dev.pages.richmanfamily.ledger --keystore "$KEYSTORE" --key-alias richman --out output/android
+node scripts/mobile.mjs package --target android --id dev.pages.richmanfamily.ledger --keystore "$KEYSTORE" --key-alias richman --out output/android
 nsh package client --target macos --id dev.pages.richmanfamily.ledger --sign - --out output/mac
 nsh package client --target windows --id dev.pages.richmanfamily.ledger --out output/windows
 nsh package client --target linux --id dev.pages.richmanfamily.ledger --out output/linux
-nsh package client --target ios-simulator --id dev.pages.richmanfamily.ledger --out output/simulator
-nsh package client --target ios --id dev.pages.richmanfamily.ledger --out output/ios
+node scripts/mobile.mjs package --target ios-simulator --id dev.pages.richmanfamily.ledger --out output/simulator
+node scripts/mobile.mjs package --target ios --id dev.pages.richmanfamily.ledger --out output/ios
 ```
 
-- Android 需设置环境变量 `NSH_KEYSTORE_PASSWORD`，按需追加 `--abi arm64-v8a` 或 `--abi armeabi-v7a`。
+- 手机端使用 `nsh-extra` 的系统分享面板导出文件。安装 Rust 1.97 及对应目标，开发用 `npm run dev:ios` 或 `npm run dev:android`。打包请使用上面的移动端脚本，直接打包 `client` 会缺少分享模块。
+- 在 Apple Silicon 上验证模拟器和 Android ARM64 可用 `rustup toolchain install 1.97.0 --profile minimal --target aarch64-apple-ios-sim,aarch64-linux-android`，在当前终端设置 `export RUSTUP_TOOLCHAIN=1.97.0`。iOS 真机另需 `aarch64-apple-ios`。
+- 如果开发宿主提示 `nsh-testing` 无法匹配 `TestStep::PressButton`，说明 NSH 0.10.0 混用了 `nsh-dev` 0.10.1。使用错误日志中该项目的 `--manifest-path` 路径运行 `cargo update --manifest-path <路径>/Cargo.toml -p nsh-dev --precise 0.10.0` 后重试。
+- Android 需安装 NDK 并设置环境变量 `NSH_KEYSTORE_PASSWORD`，按需追加 `--abi arm64-v8a` 或 `--abi armeabi-v7a`。
 - 桌面版需对应平台的 NSH 运行时。macOS 使用本机临时签名，未公证。Windows 下载为便携版，解压后保留旁边的 nsh 目录。Linux 需要 GTK 4.14 或更高版本。
 - iOS 真机包为未签名的开发产物，不能直接安装。签名需要与应用 ID 对应的证书和描述文件。普通用户可用 Safari 打开网页版并添加到主屏幕。
 

@@ -56,6 +56,20 @@ for (const platform of ['ios', 'android'] as const) {
   })
 }
 
+test('PIN edits stay at the highlighted slot after moving the caret', async () => {
+  const app = await open('./App.tsx')
+  await app.press('体验演示家庭')
+  await app.waitFor('乐乐')
+  await app.press('乐乐')
+  await app.type('孩子 PIN','123')
+  await app.keyboard.press('left')
+  await app.keyboard.press('4')
+  expect(app.value('孩子 PIN')).toBe('1234')
+  await app.keyboard.press('left')
+  await app.keyboard.press('backspace')
+  expect(app.value('孩子 PIN')).toBe('123')
+})
+
 test('demo PIN errors, deposits, withdrawal cancellation and saved data', async () => {
   const app = await open('./App.tsx')
   await app.press('体验演示家庭')

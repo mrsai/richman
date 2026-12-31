@@ -12,7 +12,7 @@ function serial<T>(operation:()=>Promise<T>){
   return result
 }
 type RecordData={rev:number;data:SnapshotV2|null}
-function web(id:string,expected?:number,next?:SnapshotV2){
+function web(id:string|string[],expected?:number,next?:SnapshotV2){
   return new Promise<RecordData>((resolve,reject)=>{
     // The native TypeScript environment omits browser-only IndexedDB declarations.
     const request=(globalThis as any).indexedDB.open(scope,1)
@@ -36,9 +36,9 @@ function web(id:string,expected?:number,next?:SnapshotV2){
     }
   })
 }
-async function access(id:string,expected?:number,next?:SnapshotV2,onlyRevision=false):Promise<RecordData>{
-  if(platform.os==='web')return web(id,expected,next)
-  const key=scope+'db:'+encodeURIComponent(id)+':'
+async function access(id:string,expected?:number,next?:SnapshotV2,onlyRevision=false,backup=false):Promise<RecordData>{
+  if(platform.os==='web')return web(backup?['backup',id]:id,expected,next)
+  const key=scope+(backup?'backup:':'db:')+encodeURIComponent(id)+':'
   const raw=await Storage.getItem(key)
   const {rev,blocks}:{rev:number;blocks:string[]}=raw?JSON.parse(raw):{rev:0,blocks:[]}
   const clean=async(keep:string[])=>{
@@ -91,4 +91,22 @@ export function readFamily(id:string){
 export async function commitFamily(id:string,expected:number,next:SnapshotV2){
   const stable=validateSnapshot(JSON.parse(JSON.stringify(next)),id)
   return serial(async()=>(await access(id,expected,stable)).rev)
+}
+
+// Keep one independent copy. It uses the same atomic write as the live ledger.
+export function readBackup(id:string){
+  return serial(async()=>{
+    const {data}=await access(id,undefined,undefined,false,true)
+    return data?validateSnapshot(data,id):null
+  })
+}
+export function saveBackup(id:string){
+  return serial(async()=>{
+    const {data}=await access(id)
+    const snapshot=validateSnapshot(data,id)
+    snapshot.createdAt=new Date().toISOString()
+    const previous=await access(id,undefined,undefined,true,true)
+    await access(id,previous.rev,snapshot,false,true)
+    return snapshot.createdAt
+  })
 }
